@@ -1,0 +1,10 @@
+# Files that must not go in git.
+# Microsoft's driver file, and registry files of the cab drive:
+headset/driver/
+backup/
+# Build output:
+*.exe
+*.obj
+__pycache__/
+# Pictures of the cab screen from remote/cabshot.sh:
+cabframe.jpg

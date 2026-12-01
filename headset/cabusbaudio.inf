@@ -1,0 +1,129 @@
+; cabusbaudio.inf - setup file for a standard USB sound device (headset, speaker)
+; on the jubeat cab's Windows XP Embedded.
+;
+; Why this file exists: the cab's Windows has no driver for USB sound devices.
+; The driver is Microsoft's usbaudio.sys (version 5.1.2600.5512, from Windows XP
+; Service Pack 3). This file tells Windows to use that driver for each USB
+; device of the sound class (USB\CLASS_01).
+;
+; Where the 2 files go on the cab drive (Windows partition):
+;   WINDOWS\inf\cabusbaudio.inf
+;   WINDOWS\system32\drivers\usbaudio.sys
+; This file copies no files. Put usbaudio.sys in place by hand.
+; To undo: delete the 2 files.
+;
+; The shared sound parts of Windows (ks.inf, wdmaudio.inf) are not named here,
+; because the Realtek sound driver of the cab has set them up already.
+
+[Version]
+Signature="$CHICAGO$"
+Class=MEDIA
+ClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%Provider%
+DriverVer=04/13/2008,5.1.2600.5512
+
+[Manufacturer]
+%MfgName%=Generic
+
+; To support one more device by its exact ID, add a line here, for example:
+;   %DeviceDesc%=USBAudio,USB\VID_054C&PID_0000&MI_00
+[Generic]
+%DeviceDesc%=USBAudio,USB\CLASS_01
+; The Sony INZONE H9 / H7 dongle (054C:0E53) has 2 sound functions. Each one gets
+; its own name here. These names show only in the Windows device list.
+; IMPORTANT: programs see a different name, which the USB sound driver reads
+; from the dongle: "INZONE H9 / INZONE H7 - Game" and "... - Chat".
+; cabstart.bat uses that name to make the game function the default device.
+%GameDesc%=INZONEGame,USB\VID_054C&PID_0E53&MI_04
+%ChatDesc%=INZONEChat,USB\VID_054C&PID_0E53&MI_00
+
+[USBAudio.NT]
+AddReg=USBAudio.AddReg
+
+; Tell the Windows sound system that the device plays and records sound.
+[USBAudio.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,"GLOBAL",USBAudio.Interface
+AddInterface=%KSCATEGORY_RENDER%,"GLOBAL",USBAudio.Interface
+AddInterface=%KSCATEGORY_CAPTURE%,"GLOBAL",USBAudio.Interface
+
+[USBAudio.Interface]
+AddReg=USBAudio.Interface.AddReg
+
+[USBAudio.Interface.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%DeviceDesc%
+
+; The same setup as [USBAudio], with the name "INZONE Game".
+[INZONEGame.NT]
+AddReg=USBAudio.AddReg
+
+[INZONEGame.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,"GLOBAL",INZONEGame.Interface
+AddInterface=%KSCATEGORY_RENDER%,"GLOBAL",INZONEGame.Interface
+AddInterface=%KSCATEGORY_CAPTURE%,"GLOBAL",INZONEGame.Interface
+
+[INZONEGame.Interface]
+AddReg=INZONEGame.Interface.AddReg
+
+[INZONEGame.Interface.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%GameDesc%
+
+[INZONEGame.NT.Services]
+AddService=usbaudio,0x00000002,usbaudio_Service_Inst
+
+; The same setup as [USBAudio], with the name "INZONE Chat".
+[INZONEChat.NT]
+AddReg=USBAudio.AddReg
+
+[INZONEChat.NT.Interfaces]
+AddInterface=%KSCATEGORY_AUDIO%,"GLOBAL",INZONEChat.Interface
+AddInterface=%KSCATEGORY_RENDER%,"GLOBAL",INZONEChat.Interface
+AddInterface=%KSCATEGORY_CAPTURE%,"GLOBAL",INZONEChat.Interface
+
+[INZONEChat.Interface]
+AddReg=INZONEChat.Interface.AddReg
+
+[INZONEChat.Interface.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,%ChatDesc%
+
+[INZONEChat.NT.Services]
+AddService=usbaudio,0x00000002,usbaudio_Service_Inst
+
+; Register usbaudio.sys as a driver that starts when a device needs it.
+[USBAudio.NT.Services]
+AddService=usbaudio,0x00000002,usbaudio_Service_Inst
+
+[usbaudio_Service_Inst]
+DisplayName=%SvcDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%10%\system32\drivers\usbaudio.sys
+
+; Connect the device to the old-style sound interface that games use.
+[USBAudio.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,swmidi,redbook"
+HKR,,Driver,,usbaudio.sys
+HKR,,NTMPDriver,,"usbaudio.sys,sbemul.sys"
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,Drivers,SubClasses,,"wave,midi,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\midi\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceDesc%
+HKR,Drivers\midi\wdmaud.drv,Description,,%DeviceDesc%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%DeviceDesc%
+
+[Strings]
+Provider="jubeat cab fix"
+MfgName="(Generic USB Audio)"
+DeviceDesc="USB Audio Device"
+GameDesc="INZONE Game"
+ChatDesc="INZONE Chat"
+SvcDesc="USB Audio Driver (WDM)"
+Proxy.CLSID="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO="{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER="{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE="{65E8773D-8F56-11D0-A3B9-00A0C9223196}"

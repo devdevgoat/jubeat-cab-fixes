@@ -1,0 +1,36 @@
+; cabnodriver.inf - tells Windows XP on the jubeat cab that one function of the
+; Sony INZONE H9 / H7 headset dongle needs no driver.
+;
+; Why this file exists: the dongle has a serial port function (used by Sony's PC
+; software only). The cab's Windows has no driver for it, so Windows shows the
+; "new hardware" screen on each start. With this file, Windows marks the
+; function as complete and shows no screen.
+;
+; Where the file goes on the cab drive (Windows partition): WINDOWS\inf
+; To undo: delete the file.
+; To add one more function that needs no driver, add a line in [Models] with its ID.
+
+[Version]
+Signature="$Windows NT$"
+Class=USB
+ClassGUID={36FC9E60-C465-11CF-8056-444553540000}
+Provider=%Provider%
+DriverVer=11/30/2026,1.0.0.0
+
+[Manufacturer]
+%Provider%=Models
+
+; MI_06 and MI_07 are the 2 parts of the serial port function of dongle 054C:0E53.
+[Models]
+%Desc%=NoDriver,USB\VID_054C&PID_0E53&MI_06
+%Desc%=NoDriver,USB\VID_054C&PID_0E53&MI_07
+
+[NoDriver.NT]
+
+; "AddService = ,2" means: this device works with no driver.
+[NoDriver.NT.Services]
+AddService=,2
+
+[Strings]
+Provider="jubeat cab fix"
+Desc="INZONE dongle serial port (not used)"
