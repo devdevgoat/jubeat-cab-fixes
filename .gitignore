@@ -4,6 +4,9 @@ headset/driver/
 backup/
 # Build output:
 *.exe
+*.dll
+*.lib
+*.exp
 *.obj
 __pycache__/
 # Pictures of the cab screen from remote/cabshot.sh:

@@ -13,6 +13,7 @@ and its drive.
 | [`headset`](headset/) | Makes the cab's Windows XP play the game on a USB headset (Sony INZONE H9 / H7) | [headset/README.md](headset/README.md) |
 | [`remote`](remote/) | A small remote command tool: run commands on the cab from a PC, send and get files, see the screen | [remote/README.md](remote/README.md) |
 | [`soundtest`](soundtest/) | Test programs for the cab: list sound devices, play test tones, list and stop programs | [soundtest/README.md](soundtest/README.md) |
+| [`soundtap`](soundtap/) | Copies the game's real sound to a PC on the network, for a video stream | [soundtap/README.md](soundtap/README.md) |
 | [`drive`](drive/) | Scripts to work on the cab's drive in a USB bay on a Windows PC | [drive/README.md](drive/README.md) |
 
 ## The setup that these tools assume
@@ -72,8 +73,5 @@ These facts shape each fix. Each one cost time to find.
 
 ## Open items
 
-- **Game sound in a video stream.** The game plays on 1 sound device only, in
-  an exclusive mode, so no program on the cab can copy its sound. One idea:
-  the stream page plays the song in step with the game, from live play data.
 - **Second start with the headset.** Game sound in the headset was confirmed
   on 1 start with the test parts removed.

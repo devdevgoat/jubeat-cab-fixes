@@ -1,0 +1,3 @@
+LIBRARY dsound
+EXPORTS
+    DirectSoundCreate8 = TapDirectSoundCreate8 @11
